@@ -85,6 +85,13 @@ def get_src():
     devstr = dev
     return (srcstr, devstr)
 
+def get_ip():
+	ipinfo = exec_cmd(["hostname", "-I"])
+	if ipinfo:
+		ip_addresses = ipinfo[0].strip().split()
+		if ip_addresses:
+			return ip_addresses[0]
+	return "-.-.-.-"
 
 def main_loop():
     last_time = ""
@@ -112,11 +119,12 @@ def main_loop():
     # bt = Button([(27, "blue", select_button), (22, "black", main_button)])
 
     lcd = LcdDisplay()
+    counter = 0
     while True:
         time_str = time.strftime("%Y-%m-%d  %H:%M:%S")
         if time_str != last_time:
             h = datetime.datetime.now().hour
-            if (h > 20 or h < 7) and time.time() - trigger_time > 10:
+            if False and (h > 20 or h < 7) and time.time() - trigger_time > 10:
                 lcd.set_backlight(False)
             else:
                 lcd.set_backlight(True)
@@ -133,8 +141,14 @@ def main_loop():
                 lcd.print_row(1, offs)
             sats = get_sats()
             source_str, dev_str = get_src()
+            ip_str = get_ip()
             sat_str = f"SATS {sats}    {dev_str.rjust(7,' ')}"
-            lcd.print_row(2, source_str)
+            counter += 1
+            if counter % 8 < 4:
+                lcd.print_row(2, f"IP: {ip_str}")
+            else:
+                lcd.print_row(2, source_str)
+
             lcd.print_row(3, sat_str)
         time.sleep(0.05)
 
